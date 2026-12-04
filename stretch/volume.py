@@ -6,7 +6,11 @@ def volume_check(baseline: int, observed: int, minimum: float = 0.75) -> dict:
 
     Khi bị kẹt, xem docs/PSEUDOCODE.md và Ch5 s45–s58.
     """
-    raise NotImplementedError("TODO S6: volume_check")
+    from math import isfinite
+    if baseline < 0 or observed < 0 or not isfinite(minimum) or not 0 <= minimum <= 1:
+        raise ValueError("Invalid volume inputs")
+    ratio = observed / baseline if baseline else None
+    return {"volume_ratio": ratio, "action": "WARN" if ratio is None or ratio < minimum else "PASS"}
 
 
 def freshness_check(checked_at: str, latest_published_at: str, max_minutes: float = 15) -> dict:
@@ -18,7 +22,15 @@ def freshness_check(checked_at: str, latest_published_at: str, max_minutes: floa
 
     Khi bị kẹt, xem docs/PSEUDOCODE.md và Ch5 s45–s58.
     """
-    raise NotImplementedError("TODO S6: freshness_check")
+    from datetime import datetime
+    from math import isfinite
+    checked, latest = (datetime.fromisoformat(v.replace("Z", "+00:00")) for v in (checked_at, latest_published_at))
+    if checked.tzinfo is None or latest.tzinfo is None or not isfinite(max_minutes) or max_minutes <= 0:
+        raise ValueError("Invalid freshness inputs")
+    age = (checked - latest).total_seconds() / 60
+    if age < 0:
+        raise ValueError("Publication is in the future")
+    return {"age_minutes": age, "action": "WARN" if age > max_minutes else "PASS"}
 
 
 def baseline_band(history: list, observed, sensitivity: float = 3, direction: str = "drop") -> dict:
@@ -33,7 +45,18 @@ def baseline_band(history: list, observed, sensitivity: float = 3, direction: st
 
     Khi bị kẹt, xem docs/PSEUDOCODE.md và Ch5 s45–s58.
     """
-    raise NotImplementedError("TODO S6: baseline_band")
+    from math import isfinite
+    from statistics import mean, stdev
+    values = [*history, observed]
+    if (len(history) < 2 or any(type(v) not in (int, float) or not isfinite(v) or v < 0 for v in values)
+            or not isfinite(sensitivity) or sensitivity <= 0 or direction not in {"drop", "spike", "both"}):
+        raise ValueError("Invalid baseline inputs")
+    expected, std = mean(history), stdev(history)
+    lower, upper = expected - sensitivity * std, expected + sensitivity * std
+    warn = (direction in {"drop", "both"} and observed < lower) or (direction in {"spike", "both"} and observed > upper)
+    return {"expected": round(expected, 2), "lower": round(lower, 2), "upper": round(upper, 2),
+            "z_score": round((observed - expected) / std, 2) if std else None,
+            "action": "WARN" if warn else "PASS"}
 
 
 def distribution_check(history: list, observed: dict, value: str = "paid", sensitivity: float = 3) -> dict:
@@ -45,7 +68,13 @@ def distribution_check(history: list, observed: dict, value: str = "paid", sensi
 
     Khi bị kẹt, xem docs/PSEUDOCODE.md và Ch5 s45–s58.
     """
-    raise NotImplementedError("TODO S6: distribution_check")
+    from math import isfinite
+    def share(batch):
+        if any(type(n) not in (int, float) or not isfinite(n) or n < 0 for n in batch.values()) or sum(batch.values()) <= 0:
+            raise ValueError("Invalid distribution")
+        return batch.get(value, 0) / sum(batch.values())
+    current = share(observed)
+    return {"share": round(current, 2), **baseline_band([share(b) for b in history], current, sensitivity, "both")}
 
 
 def slo_check(good: int, total: int, target: float = 0.99) -> dict:
@@ -57,4 +86,12 @@ def slo_check(good: int, total: int, target: float = 0.99) -> dict:
 
     Khi bị kẹt, xem docs/PSEUDOCODE.md và Ch5 s45–s58.
     """
-    raise NotImplementedError("TODO S6: slo_check")
+    from fractions import Fraction
+    if type(good) is not int or type(total) is not int or not 0 <= good <= total or not 0 < target < 1:
+        raise ValueError("Invalid SLO inputs")
+    if not total:
+        return {"sli": None, "budget_remaining": None, "action": "PASS"}
+    target = Fraction(str(target))
+    sli = Fraction(good, total)
+    budget = 1 - Fraction(total - good, total) / (1 - target)
+    return {"sli": float(sli), "budget_remaining": float(budget), "action": "PASS" if sli >= target else "WARN"}

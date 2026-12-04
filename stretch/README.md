@@ -1,6 +1,41 @@
 # Phần mở rộng
 
-Các điểm vào dưới đây là TODO chưa cài. Cách kiểm và tính điểm ở [STRETCH](../docs/STRETCH.md).
+Đã triển khai S1–S14. Cách kiểm và tính điểm ở [STRETCH](../docs/STRETCH.md).
+
+Core dùng dữ liệu tổng hợp và LLM mock. S1 chạy GX Checkpoint thật, S2 gọi datacontract-cli 1.2.12
+trong môi trường riêng qua uv, S3 dùng OPA 1.23.0, S4 gửi sự kiện tới Marquez cục bộ.
+S11 mô phỏng giao thức sự kiện DAG/task của Airflow, không khẳng định đã chạy Airflow thật.
+S12 đã kiểm round-trip MLflow với SQLite; S13 xuất text Prometheus và có hàm push tùy chọn.
+S14 áp dụng quy tắc của fixture, không thay thế việc xác nhận chính sách vận hành với Legal.
+
+Trên Windows, gọi Python trong `.venv/Scripts/python.exe`. Cài môi trường và chạy lại:
+
+```powershell
+python -m uv sync --locked --extra gx --extra obs
+$env:PYTHONUTF8 = '1'
+New-Item -ItemType Directory -Force .work | Out-Null
+$env:PYTEST_ADDOPTS = '--basetemp=.work/pytest-local'
+$env:LAB_OPA_BIN = (Resolve-Path .work/tools/opa.exe).Path
+.work/tools/opa.exe test policy/
+.venv/Scripts/python.exe run.py all
+.venv/Scripts/python.exe stretch/dcc_parity.py
+.venv/Scripts/python.exe stretch/draft_contract.py
+.venv/Scripts/python.exe stretch/erasure.py
+.venv/Scripts/python.exe run.py up
+.venv/Scripts/python.exe stretch/replay_lineage.py
+.venv/Scripts/python.exe -m pytest -q --junitxml=results/stretch/public-tests.xml
+.venv/Scripts/python.exe run.py down
+.venv/Scripts/python.exe run.py preflight
+.venv/Scripts/python.exe evaluate.py
+.venv/Scripts/python.exe run.py submit-check
+.venv/Scripts/python.exe -m labkit
+```
+
+OPA là công cụ cục bộ trong `.work/tools/`, không đưa binary vào Git. Khi tải lại, chọn artifact
+Windows amd64 của bản 1.23.0 và kiểm SHA-256 với checksum của chính bản phát hành.
+Không sửa lock hoặc cài DCC vào venv của core: adapter DCC dùng DuckDB riêng và đọc file tạm
+có storage compatibility v1.4.0. Các mã thoát CLI và JUnit được ghi thật, không suy ra từ kết luận core.
+Nếu không chạy Marquez, dùng `-m 'not docker'` và ghi rõ chưa kiểm S4.
 
 | Mã | Lệnh hoặc điểm vào | Bằng chứng |
 |---|---|---|

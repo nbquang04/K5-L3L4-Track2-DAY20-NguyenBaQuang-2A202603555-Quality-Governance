@@ -23,7 +23,14 @@ def contract_retention_days(contract: dict) -> dict:
     Trả {element: số ngày}; element thiếu thì dùng khóa "*". Đơn vị theo UNIT_DAYS
     (1 năm = 365 ngày, ghi rõ giả định). Đơn vị lạ thì ném ValueError.
     """
-    raise NotImplementedError("TODO S14: contract_retention_days")
+    result = {}
+    for sla in contract.get("slaProperties", []):
+        if sla.get("property") == "retention":
+            unit = sla.get("unit", "days")
+            if unit not in UNIT_DAYS:
+                raise ValueError("Unknown retention unit")
+            result[sla.get("element", "*")] = sla["value"] * UNIT_DAYS[unit]
+    return result
 
 
 def retention_plan(assets: list, now: str) -> list:
@@ -39,7 +46,32 @@ def retention_plan(assets: list, now: str) -> list:
     không sớm hơn remediated_at cùng ngày tháng của 5 năm sau. aggregate thiếu retention thì "keep"
     với expires_at None. expires_at dạng "...Z" hoặc None.
     """
-    raise NotImplementedError("TODO S14: retention_plan")
+    from datetime import timedelta
+    from lib.clock import parse_utc, utc
+    current = parse_utc(now)
+    result = []
+    for asset in sorted(assets, key=lambda a: a["id"]):
+        days, kind = asset.get("retention_days"), asset["kind"]
+        expires = None
+        violation = kind == "personal" and days is None
+        if kind == "breach_record":
+            violation = days is None or days < BREACH_MIN_YEARS * 365 or not asset.get("remediated_at")
+        if violation:
+            action = "policy_violation"
+        elif days is None:
+            action = "keep"
+        else:
+            start = parse_utc(asset["remediated_at"] if kind == "breach_record" else asset["created_at"])
+            expires = start + timedelta(days=days)
+            if kind == "breach_record":
+                try:
+                    anniversary = start.replace(year=start.year + BREACH_MIN_YEARS)
+                except ValueError:
+                    anniversary = start.replace(year=start.year + BREACH_MIN_YEARS, day=28)
+                expires = max(expires, anniversary)
+            action = "keep" if current < expires else "retain_legal_hold" if asset.get("legal_hold") else "purge"
+        result.append({"id": asset["id"], "action": action, "expires_at": utc(expires) if expires else None})
+    return result
 
 
 def dsar_deadlines(request_type: str, received_at: str, holidays: list | None = None,
@@ -50,4 +82,16 @@ def dsar_deadlines(request_type: str, received_at: str, holidays: list | None = 
     - complete_by: cộng số ngày theo lịch của DSAR_RULES, cộng thêm phần gia hạn nếu extended.
     Loại yêu cầu lạ thì ném ValueError. Ngày tính theo UTC để bài kiểm ổn định.
     """
-    raise NotImplementedError("TODO S14: dsar_deadlines")
+    from datetime import timedelta
+    from lib.clock import parse_utc, utc
+    if request_type not in DSAR_RULES:
+        raise ValueError("Unknown request type")
+    start = parse_utc(received_at)
+    response, count = start, 0
+    holidays = set(holidays or [])
+    while count < 2:
+        response += timedelta(days=1)
+        if response.weekday() < 5 and response.date().isoformat() not in holidays:
+            count += 1
+    days, extension = DSAR_RULES[request_type]
+    return {"respond_by": utc(response), "complete_by": utc(start + timedelta(days=days + (extension if extended else 0)))}

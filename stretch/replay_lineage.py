@@ -21,7 +21,25 @@ def replay(events, url, out):
 
     Khi bị kẹt, xem docs/PSEUDOCODE.md và Ch7 s75–s82.
     """
-    raise NotImplementedError("TODO S4: replay")
+    from urllib.error import HTTPError
+    events = read_jsonl(Path(events))
+    for event in events:
+        validate(event)
+    codes = []
+    for event in events:
+        request = Request(url, data=canonical(event).encode("utf-8"), headers={"Content-Type": "application/json"}, method="POST")
+        try:
+            with urlopen(request, timeout=20) as response:
+                codes.append(response.status)
+        except HTTPError as exc:
+            codes.append(exc.code)
+            write_json(Path(out), {"codes": codes, "error": str(exc)})
+            raise
+        if codes[-1] not in (200, 201):
+            raise RuntimeError(f"Unexpected Marquez status: {codes[-1]}")
+    jobs = sorted({e["job"]["name"] for e in events})
+    write_json(Path(out), {"codes": codes, "jobs": jobs, "run_ids": sorted({e["run"]["runId"] for e in events})})
+    return codes
 
 
 if __name__ == "__main__":

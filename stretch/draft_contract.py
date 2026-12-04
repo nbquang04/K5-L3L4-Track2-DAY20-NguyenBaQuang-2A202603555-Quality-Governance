@@ -21,7 +21,24 @@ def run(out):
 
     Khi bị kẹt, xem docs/PSEUDOCODE.md và B-M1 s97.
     """
-    raise NotImplementedError("TODO S5: run")
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    allowed = {"status", "amount_vnd", "currency"}
+    samples = [{k: v for k, v in row.get("after", {}).items() if k in allowed}
+               for row in read_jsonl(DATA / "integration/order_events.jsonl")[:50]]
+    reply = draft([{"role": "system", "content": "Draft an ODCS 3.2.0 orders contract; review is mandatory before use."},
+                   {"role": "user", "content": canonical(samples)}], out)
+    text = reply.strip()
+    if text.startswith("```"):
+        text = text.split("\n", 1)[1].rsplit("```", 1)[0]
+    write_text(out / "draft.odcs.yaml", text)
+    try:
+        doc = yaml.safe_load(text)
+        issues = review(doc, load_contract(CONTRACTS / "orders.odcs.yaml"), load_contract(CONTRACTS / "customers.odcs.yaml"))
+    except (yaml.YAMLError, KeyError, TypeError, IndexError, AttributeError):
+        issues = ["INVALID_DRAFT"]
+    write_json(out / "draft_review.json", {"issues": issues, "sample_count": len(samples)})
+    return issues
 
 
 if __name__ == "__main__":
