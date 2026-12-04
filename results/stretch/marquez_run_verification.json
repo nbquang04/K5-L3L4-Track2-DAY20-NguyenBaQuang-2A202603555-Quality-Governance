@@ -1,0 +1,26 @@
+[
+  {
+    "job": "ingest_orders",
+    "expected_run_id": "9b7f7fdf-d7fc-4ad5-8d52-652cb5c1ad15",
+    "observed_run_id": "9b7f7fdf-d7fc-4ad5-8d52-652cb5c1ad15",
+    "state": "COMPLETED"
+  },
+  {
+    "job": "normalize_orders",
+    "expected_run_id": "c840ad71-0d4f-544e-8637-065fbd10fef4",
+    "observed_run_id": "c840ad71-0d4f-544e-8637-065fbd10fef4",
+    "state": "COMPLETED"
+  },
+  {
+    "job": "publish_gold",
+    "expected_run_id": "6ec17e71-5cc7-5e49-9440-86ef278dc0ab",
+    "observed_run_id": "6ec17e71-5cc7-5e49-9440-86ef278dc0ab",
+    "state": "COMPLETED"
+  },
+  {
+    "job": "serve_orders_agent",
+    "expected_run_id": "763e91db-d3fc-519b-8144-86dd497712ef",
+    "observed_run_id": "763e91db-d3fc-519b-8144-86dd497712ef",
+    "state": "COMPLETED"
+  }
+]

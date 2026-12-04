@@ -1,0 +1,110 @@
+Perspective: consumer
+Summary
+[ 1 Error ]  [ 3 Info ]
+┌──────────┬─────────┬───────────────────────────────────────┐
+│ Severity │ Change  │ Field                                 │
+├──────────┼─────────┼───────────────────────────────────────┤
+│ INFO     │ Added   │ schema.orders.properties.order_status │
+│ ERROR    │ Removed │ schema.orders.properties.status       │
+│ INFO     │ Updated │ servers.lab                           │
+│ INFO     │ Updated │ version                               │
+└──────────┴─────────┴───────────────────────────────────────┘
+
+Details
+┌──────────┬─────────┬───────────┬────────────────────────────────────────────────────────────┬───────────┬────────────────────────────────┬────────────────────────────────┐
+│ Severity │ Change  │ Direction │ Path                                                       │ Old Value │ New Value                      │ Message                        │
+├──────────┼─────────┼───────────┼────────────────────────────────────────────────────────────┼───────────┼────────────────────────────────┼────────────────────────────────┤
+│ INFO     │ Added   │ tightens  │ schema.orders.properties.order_status                      │           │                                │ Added property order_status    │
+│ INFO     │ Added   │           │ schema.orders.properties.order_status.enum                 │           │                                │ Added allowed values at        │
+│          │         │           │                                                            │           │                                │ schema.orders.properties.orde… │
+│ INFO     │ Added   │           │ schema.orders.properties.order_status.enum.cancelled       │           │                                │ Added contract at              │
+│          │         │           │                                                            │           │                                │ schema.orders.properties.orde… │
+│ INFO     │ Added   │           │ schema.orders.properties.order_status.enum.cancelled.value │           │ cancelled                      │ Added allowed values at        │
+│          │         │           │                                                            │           │                                │ schema.orders.properties.orde… │
+│ INFO     │ Added   │           │ schema.orders.properties.order_status.enum.paid            │           │                                │ Added contract at              │
+│          │         │           │                                                            │           │                                │ schema.orders.properties.orde… │
+│ INFO     │ Added   │           │ schema.orders.properties.order_status.enum.paid.value      │           │ paid                           │ Added allowed values at        │
+│          │         │           │                                                            │           │                                │ schema.orders.properties.orde… │
+│ INFO     │ Added   │           │ schema.orders.properties.order_status.enum.pending         │           │                                │ Added contract at              │
+│          │         │           │                                                            │           │                                │ schema.orders.properties.orde… │
+│ INFO     │ Added   │           │ schema.orders.properties.order_status.enum.pending.value   │           │ pending                        │ Added allowed values at        │
+│          │         │           │                                                            │           │                                │ schema.orders.properties.orde… │
+│ INFO     │ Added   │           │ schema.orders.properties.order_status.enum.refunded        │           │                                │ Added contract at              │
+│          │         │           │                                                            │           │                                │ schema.orders.properties.orde… │
+│ INFO     │ Added   │           │ schema.orders.properties.order_status.enum.refunded.value  │           │ refunded                       │ Added allowed values at        │
+│          │         │           │                                                            │           │                                │ schema.orders.properties.orde… │
+│ INFO     │ Added   │           │ schema.orders.properties.order_status.logicalType          │           │ string                         │ Added type at                  │
+│          │         │           │                                                            │           │                                │ schema.orders.properties.orde… │
+│ INFO     │ Added   │           │ schema.orders.properties.order_status.required             │           │ True                           │ Added requiredness at          │
+│          │         │           │                                                            │           │                                │ schema.orders.properties.orde… │
+│ ERROR    │ Removed │ loosens   │ schema.orders.properties.status                            │           │                                │ Removed property status        │
+│ INFO     │ Removed │           │ schema.orders.properties.status.enum                       │           │                                │ Removed allowed values at      │
+│          │         │           │                                                            │           │                                │ schema.orders.properties.stat… │
+│ INFO     │ Removed │           │ schema.orders.properties.status.enum.cancelled             │           │                                │ Removed contract at            │
+│          │         │           │                                                            │           │                                │ schema.orders.properties.stat… │
+│ INFO     │ Removed │           │ schema.orders.properties.status.enum.cancelled.value       │ cancelled │                                │ Removed allowed values at      │
+│          │         │           │                                                            │           │                                │ schema.orders.properties.stat… │
+│ INFO     │ Removed │           │ schema.orders.properties.status.enum.paid                  │           │                                │ Removed contract at            │
+│          │         │           │                                                            │           │                                │ schema.orders.properties.stat… │
+│ INFO     │ Removed │           │ schema.orders.properties.status.enum.paid.value            │ paid      │                                │ Removed allowed values at      │
+│          │         │           │                                                            │           │                                │ schema.orders.properties.stat… │
+│ INFO     │ Removed │           │ schema.orders.properties.status.enum.pending               │           │                                │ Removed contract at            │
+│          │         │           │                                                            │           │                                │ schema.orders.properties.stat… │
+│ INFO     │ Removed │           │ schema.orders.properties.status.enum.pending.value         │ pending   │                                │ Removed allowed values at      │
+│          │         │           │                                                            │           │                                │ schema.orders.properties.stat… │
+│ INFO     │ Removed │           │ schema.orders.properties.status.enum.refunded              │           │                                │ Removed contract at            │
+│          │         │           │                                                            │           │                                │ schema.orders.properties.stat… │
+│ INFO     │ Removed │           │ schema.orders.properties.status.enum.refunded.value        │ refunded  │                                │ Removed allowed values at      │
+│          │         │           │                                                            │           │                                │ schema.orders.properties.stat… │
+│ INFO     │ Removed │           │ schema.orders.properties.status.logicalType                │ string    │                                │ Removed type at                │
+│          │         │           │                                                            │           │                                │ schema.orders.properties.stat… │
+│ INFO     │ Removed │           │ schema.orders.properties.status.required                   │ True      │                                │ Removed requiredness at        │
+│          │         │           │                                                            │           │                                │ schema.orders.properties.stat… │
+│ INFO     │ Updated │ untested  │ servers.lab.database                                       │ :memory:  │ D:/Workspace/VinAI/K5-L3L4-Tr… │ Changed contract at            │
+│          │         │           │                                                            │           │                                │ servers.lab.database from      │
+│          │         │           │                                                            │           │                                │ ':memory:' to                  │
+│          │         │           │                                                            │           │                                │ 'D:/Workspace/VinAI/K5-L3L4-T… │
+│ INFO     │ Updated │ untested  │ version                                                    │ 1.4.0     │ 1.5.0                          │ Changed contract at version    │
+│          │         │           │                                                            │           │                                │ from '1.4.0' to '1.5.0'        │
+└──────────┴─────────┴───────────┴────────────────────────────────────────────────────────────┴───────────┴────────────────────────────────┴────────────────────────────────┘
+
+Testing 
+D:\Workspace\VinAI\K5-L3L4-Track2-DAY20-NguyenBaQuang-2A202603555-Quality-Gover
+nance\.work\tmp_ndfsxmv\minor_rename.yaml
+Written junit test results to 
+D:\Workspace\VinAI\K5-L3L4-Track2-DAY20-NguyenBaQuang-2A202603555-Quality-Gover
+nance\results\stretch\minor_rename.xml
+┌────────┬───────────────────────────────────────────┬──────────────┬─────────┐
+│ Result │ Check                                     │ Field        │ Details │
+├────────┼───────────────────────────────────────────┼──────────────┼─────────┤
+│ passed │ Check that field 'amount_vnd' is present  │ amount_vnd   │         │
+│ passed │ Check that field amount_vnd has type      │ amount_vnd   │         │
+│        │ integer                                   │              │         │
+│ passed │ Check that field amount_vnd has no        │ amount_vnd   │         │
+│        │ missing values                            │              │         │
+│ passed │ Check that field 'currency' is present    │ currency     │         │
+│ passed │ Check that field currency has type string │ currency     │         │
+│ passed │ Check that field currency has no missing  │ currency     │         │
+│        │ values                                    │              │         │
+│ passed │ Check that field 'customer_id' is present │ customer_id  │         │
+│ passed │ Check that field customer_id has type     │ customer_id  │         │
+│        │ string                                    │              │         │
+│ passed │ Check that field customer_id has no       │ customer_id  │         │
+│        │ missing values                            │              │         │
+│ passed │ Check that field 'order_id' is present    │ order_id     │         │
+│ passed │ Check that field order_id has type string │ order_id     │         │
+│ passed │ Check that field order_id has no missing  │ order_id     │         │
+│        │ values                                    │              │         │
+│ passed │ Check that primary key field order_id has │ order_id     │         │
+│        │ no duplicate values                       │              │         │
+│ passed │ Check that field 'order_status' is        │ order_status │         │
+│        │ present                                   │              │         │
+│ passed │ Check that field order_status has type    │ order_status │         │
+│        │ string                                    │              │         │
+│ passed │ Check that field order_status has no      │ order_status │         │
+│        │ missing values                            │              │         │
+│ passed │ Check that field order_status only        │ order_status │         │
+│        │ contains enum values ['pending', 'paid',  │              │         │
+│        │ 'cancelled', 'refunded']                  │              │         │
+└────────┴───────────────────────────────────────────┴──────────────┴─────────┘
+🟢 Data contract is valid. Ran 17 checks. Took 4.048514 seconds.

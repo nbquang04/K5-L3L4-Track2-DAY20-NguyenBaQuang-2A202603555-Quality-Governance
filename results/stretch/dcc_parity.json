@@ -1,0 +1,26 @@
+{
+  "cases": [
+    {
+      "case": "minor_rename",
+      "core": "BLOCK",
+      "breaking_exit": 1,
+      "ci_exit": 0,
+      "junit": "minor_rename.xml"
+    },
+    {
+      "case": "major_unapproved",
+      "core": "BLOCK",
+      "breaking_exit": 1,
+      "ci_exit": 0,
+      "junit": "major_unapproved.xml"
+    },
+    {
+      "case": "major_approved",
+      "core": "PASS",
+      "breaking_exit": 1,
+      "ci_exit": 0,
+      "junit": "major_approved.xml"
+    }
+  ],
+  "explanation": "DCC checks structural compatibility and fixture schema. Consumer approval, candidate digest and migration authorization are enforced separately by the core gate."
+}
